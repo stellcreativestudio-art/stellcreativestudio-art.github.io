@@ -623,3 +623,280 @@ section.panel-active#proceso .step:last-child p{color:#e9deec}
 @media(max-width:640px){
   .real-demo-frame{height:65dvh}
 }
+
+
+/* ==========================================================================
+   V16 — Full Responsive Compatibility (Mobile, Tablet, Landscape & iOS/Android)
+   ========================================================================== */
+
+/* Prevent iOS auto-zoom on form inputs & improve touch scrolling */
+.stell-chat-form input,
+.stell-field input,
+.stell-field textarea,
+.stell-catalog-picker select{
+  font-size:16px;
+}
+.stell-cart-drawer{
+  height:100vh;
+  height:100dvh;
+}
+.stell-cart-body,
+.stell-chat-messages,
+section.panel-active{
+  -webkit-overflow-scrolling:touch;
+}
+
+/* Tablet & Small Laptop (<= 1100px) */
+@media(max-width:1100px){
+  header nav .nav-cart-btn{
+    width:100%;
+    justify-content:center;
+    min-height:46px;
+    margin-top:6px;
+    border-radius:14px;
+    background:rgba(255,255,255,.1);
+    color:#fff;
+    border-color:rgba(255,255,255,.24);
+  }
+  header nav .nav-cart-btn:hover{
+    background:rgba(255,255,255,.18);
+    color:#fff;
+  }
+  .contact-grid{
+    grid-template-columns:1fr;
+    gap:32px;
+  }
+}
+
+/* Tablets & Mobile Portrait/Landscape (<= 900px) */
+@media(max-width:900px){
+  /* Allow smooth vertical scroll inside main so hero & showcase never clip */
+  html,body,body:not(.panel-lock){
+    height:auto;
+    min-height:100dvh;
+    overflow-y:auto;
+    overflow-x:hidden;
+  }
+  header{
+    position:sticky;
+    top:0;
+  }
+  main{
+    height:auto;
+    min-height:calc(100dvh - 80px);
+    overflow:visible;
+    padding-bottom:calc(138px + env(safe-area-inset-bottom, 0px));
+  }
+  .hero{
+    height:auto;
+    min-height:0;
+  }
+  .hero-grid{
+    height:auto;
+    grid-template-columns:1fr;
+    grid-template-rows:auto auto;
+    align-content:start;
+    gap:24px;
+    padding:22px 20px 24px;
+  }
+  .hero-grid>div:first-child{
+    max-width:100%;
+  }
+  .showcase{
+    height:auto;
+    max-height:none;
+    width:min(100%, 560px);
+    aspect-ratio:16/11;
+    margin:0 auto;
+  }
+  section.panel-active{
+    inset:78px 12px calc(74px + env(safe-area-inset-bottom, 0px));
+    max-height:calc(100dvh - 156px - env(safe-area-inset-bottom, 0px));
+    padding-bottom:84px!important;
+  }
+}
+
+/* Mobile Phones (<= 640px) */
+@media(max-width:640px){
+  .hero-grid{
+    padding:16px 16px 20px;
+    gap:20px;
+  }
+  .hero h1{
+    font-size:clamp(2.35rem, 11vw, 3.4rem);
+    max-width:none;
+    line-height:1.02;
+    margin:12px 0 14px;
+  }
+  .hero p{
+    font-size:.92rem;
+    line-height:1.58;
+  }
+  .hero .actions{
+    flex-direction:column;
+    flex-wrap:wrap;
+    align-items:stretch;
+    gap:10px;
+    margin-top:18px;
+  }
+  .hero .actions .button{
+    width:100%;
+    min-height:46px;
+    font-size:.82rem;
+    padding:12px 16px;
+    white-space:normal;
+  }
+  .showcase{
+    aspect-ratio:4/3;
+    border-radius:18px;
+  }
+  .desktop{
+    width:80%;
+    height:62%;
+    left:5%;
+    top:15%;
+  }
+  .phone{
+    width:31%;
+    height:68%;
+    right:5%;
+    bottom:8%;
+  }
+
+  /* Floating buttons: compact & clean above social dock */
+  .stell-fabs{
+    left:12px;
+    right:12px;
+    bottom:calc(68px + env(safe-area-inset-bottom, 0px));
+    justify-content:flex-end;
+    gap:8px;
+    pointer-events:none;
+  }
+  .stell-fab{
+    pointer-events:auto;
+    padding:8px 13px;
+    font-size:.76rem;
+    min-height:42px;
+    box-shadow:0 8px 20px rgba(21,13,29,.28);
+  }
+
+  /* AI Chatbot: full-viewport modal on mobile so keyboard never breaks it */
+  .stell-chat{
+    inset:max(10px, env(safe-area-inset-top, 10px)) 10px max(10px, env(safe-area-inset-bottom, 10px)) 10px;
+    width:auto;
+    height:auto;
+    max-height:none;
+    z-index:160;
+    border-radius:16px;
+  }
+  .stell-chat-quick{
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .stell-chat-quick::-webkit-scrollbar{display:none}
+  .stell-chip-btn{
+    flex:0 0 auto;
+    white-space:nowrap;
+    padding:7px 12px;
+    font-size:.74rem;
+  }
+
+  /* Cart Drawer: full width on phones */
+  .stell-cart-drawer{
+    width:100vw;
+    border-left:0;
+    z-index:165;
+  }
+  .stell-cart-head{
+    padding:max(14px, env(safe-area-inset-top, 14px)) 16px 14px;
+  }
+  .stell-cart-head h3{
+    font-size:1.35rem;
+  }
+  .stell-cart-body{
+    padding:16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .stell-catalog-picker{
+    flex-direction:column;
+  }
+  .stell-add-btn{
+    width:100%;
+    justify-content:center;
+  }
+
+  /* Section panels & demos on mobile */
+  section.panel-active{
+    inset:70px 8px calc(68px + env(safe-area-inset-bottom, 0px));
+    max-height:calc(100dvh - 142px - env(safe-area-inset-bottom, 0px));
+    padding-top:58px!important;
+    padding-bottom:90px!important;
+    border-radius:16px;
+  }
+  .demo-quote-actions{
+    flex-direction:column;
+    width:100%;
+  }
+  .demo-quote-actions .button{
+    width:100%;
+    justify-content:center;
+  }
+  .real-demo-bar{
+    flex-direction:column;
+    align-items:stretch;
+  }
+  .real-demo-bar .button{
+    width:100%;
+    justify-content:center;
+  }
+  .real-demo-frame{
+    height:62dvh;
+  }
+}
+
+/* Very Small Phones (<= 380px) */
+@media(max-width:380px){
+  .hero h1{
+    font-size:2.15rem;
+  }
+  .stell-fab{
+    padding:7px 11px;
+    font-size:.72rem;
+    gap:6px;
+  }
+  .social-dock{
+    width:calc(100% - 12px);
+    padding:4px 6px;
+  }
+  .social-chip{
+    font-size:.66rem;
+    padding:0 6px;
+  }
+  .social-contact{
+    font-size:.68rem;
+    padding:0 10px;
+  }
+}
+
+/* Landscape Mobile (short height) */
+@media(max-height:500px) and (orientation:landscape){
+  html,body,body:not(.panel-lock){
+    height:auto;
+    overflow-y:auto;
+  }
+  main{
+    height:auto;
+    overflow:visible;
+    padding-bottom:120px;
+  }
+  .hero-grid{
+    height:auto;
+    padding:16px 24px;
+  }
+  .stell-chat{
+    inset:8px;
+    width:auto;
+    height:auto;
+  }
+}
