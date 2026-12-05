@@ -47,13 +47,7 @@ document.addEventListener('click',event=>{
   event.preventDefault();
   nav.classList.remove('open');
   menu.setAttribute('aria-expanded','false');
-  const parentPanel=section.parentElement?.closest('section[id]');
-  if(parentPanel){
-   openSectionPanel(parentPanel,link);
-   requestAnimationFrame(()=>section.scrollIntoView({behavior:'smooth',block:'start'}));
-  }else{
-   openSectionPanel(section,link);
-  }
+  openSectionPanel(section,link);
  }
 });
 panelBackdrop.addEventListener('click',closeSectionPanel);
@@ -67,26 +61,39 @@ document.addEventListener('keydown',event=>{
  }
 });
 
-const svc=document.querySelector('#service');document.querySelectorAll('[data-service]').forEach(b=>b.addEventListener('click',()=>{svc.value=b.dataset.service;document.querySelector('#contacto').scrollIntoView();svc.focus({preventScroll:true})}));
-document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-Object.assign(demos, {
-  real_melanie: `<div class="real-demo-wrap">
-    <div class="real-demo-bar">
-      <div><strong>Melanie Cubero Castillo · Mis 17 años</strong><small>Trabajo real de portafolio · Datos sensibles y WhatsApp removidos</small></div>
-      <a class="button outline" href="demos/melanie.html" target="_blank" rel="noopener noreferrer">Abrir pantalla completa ↗</a>
-    </div>
-    <iframe class="real-demo-frame" src="demos/melanie.html" title="Invitación de Melanie · Mis 17 años" loading="lazy"></iframe>
-  </div>`,
-  real_mariana: `<div class="real-demo-wrap">
-    <div class="real-demo-bar">
-      <div><strong>Mariana Cabalceta Ruiz · Mis 15 años</strong><small>Trabajo real de portafolio · Datos sensibles y enlaces privados removidos</small></div>
-      <a class="button outline" href="demos/mariana.html" target="_blank" rel="noopener noreferrer">Abrir pantalla completa ↗</a>
-    </div>
-    <iframe class="real-demo-frame" src="demos/mariana.html" title="Invitación de Mariana · Mis 15 años" loading="lazy"></iframe>
-  </div>`
+const svc=document.querySelector('#service');
+const cartDialog=document.querySelector('#cartDialog'),cartItems=[],cartList=document.querySelector('#cartList');
+const cartStorageKey='stell_quote_cart_v1';
+try{const saved=JSON.parse(localStorage.getItem(cartStorageKey)||'[]');if(Array.isArray(saved))saved.forEach(item=>{if(item&&typeof item.title==='string'&&typeof item.service==='string')cartItems.push({title:item.title,service:item.service,qty:Math.max(1,Number(item.qty)||1)})})}catch{}
+function saveCart(){try{localStorage.setItem(cartStorageKey,JSON.stringify(cartItems))}catch{}}
+function renderCart(){
+ const count=cartItems.reduce((sum,item)=>sum+item.qty,0),countBadge=document.querySelector('#cartCount');
+ countBadge.textContent=count;countBadge.setAttribute('aria-label',`${count} ${count===1?'producto':'productos'}`);
+ cartList.replaceChildren();document.querySelector('#cartEmpty').hidden=cartItems.length>0;
+ cartItems.forEach((item,index)=>{const row=document.createElement('article');row.className='cart-item';const details=document.createElement('div');const title=document.createElement('h3');title.textContent=item.title;const description=document.createElement('p');description.textContent=`${item.service} · Cantidad: ${item.qty}`;details.append(title,description);const remove=document.createElement('button');remove.type='button';remove.className='cart-remove';remove.dataset.removeCart=String(index);remove.setAttribute('aria-label',`Quitar ${item.title} del carrito`);remove.textContent='×';row.append(details,remove);cartList.append(row)});
+ document.querySelector('#cartCheckout').disabled=cartItems.length===0;document.querySelector('#cartClear').hidden=cartItems.length===0;saveCart();
+}
+function addToCart(button){
+ const card=button.closest('.look-card'),service=button.dataset.service,title=card?.querySelector('.look-copy h3')?.textContent.trim()||service;
+ const existing=cartItems.find(item=>item.service===service&&item.title===title);
+ if(existing)existing.qty++;else cartItems.push({title,service,qty:1});
+ renderCart();document.querySelector('#cartStatus').textContent=`${title} se agregó al carrito.`;
+ if(!cartDialog.open)cartDialog.showModal();
+}
+document.querySelectorAll('[data-service]').forEach(button=>button.addEventListener('click',()=>addToCart(button)));
+document.querySelector('#cartToggle').addEventListener('click',()=>cartDialog.showModal());
+document.querySelector('#cartClose').addEventListener('click',()=>cartDialog.close());
+document.querySelector('#cartList').addEventListener('click',event=>{const button=event.target.closest('[data-remove-cart]');if(!button)return;cartItems.splice(Number(button.dataset.removeCart),1);document.querySelector('#cartStatus').textContent='Se quitó el diseño del carrito.';renderCart()});
+document.querySelector('#cartClear').addEventListener('click',()=>{cartItems.length=0;document.querySelector('#cartStatus').textContent='El carrito quedó vacío.';renderCart()});
+document.querySelector('#cartCheckout').addEventListener('click',()=>{
+ if(!cartItems.length)return;
+ const services=[...new Set(cartItems.map(item=>item.service))];svc.value=services.length===1?services[0]:'Otro proyecto';
+ const itemsText=cartItems.map(item=>`- ${item.title} (${item.service})${item.qty>1?` × ${item.qty}`:''}`).join('\n');
+ const details=document.querySelector('[name="details"]');details.value=`Diseños seleccionados para cotizar:\n${itemsText}\n\nQuiero recibir una cotización para estos trabajos.`;
+ cartDialog.close();document.querySelector('#contacto').scrollIntoView({behavior:'smooth'});setTimeout(()=>details.focus({preventScroll:true}),350);
 });
-
-document.querySelectorAll('.project').forEach(p=>p.hidden=b.dataset.filter!=='all'&&p.dataset.category!==b.dataset.filter)}));
+renderCart();
+document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('.project').forEach(p=>p.hidden=b.dataset.filter!=='all'&&p.dataset.category!==b.dataset.filter)}));
 const dlg=document.querySelector('#demo'),body=document.querySelector('#demoContent');let timer,demoLang='es';function countdown(){const end=new Date();end.setDate(end.getDate()+30);const tick=()=>{const diff=Math.max(0,Math.floor((end-Date.now())/1000)),el=document.querySelector('#count');if(el)el.innerHTML=[[demoLang==='en'?'DAYS':'DÍAS',Math.floor(diff/86400)],[demoLang==='en'?'HOURS':'HORAS',Math.floor(diff/3600)%24],['MIN',Math.floor(diff/60)%60],['SEG',diff%60]].map(([n,v])=>`<div>${String(v).padStart(2,'0')}<small>${n}</small></div>`).join('')};tick();timer=setInterval(tick,1000)}
 const demos={event:`<div class="demo-lang" aria-label="Idioma de la invitación"><button type="button" data-lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><h2 id="demoTitle" data-en="Starry night">Noche estrellada</h2><p data-en="A sample quinceañera invitation. Tap the seal to open it.">Una invitación de quince años de ejemplo. Tocá el sello para abrirla.</p><button class="envelope-btn" id="openEnvelope"><span><b>✧</b><span data-en="Open invitation">Abrir invitación</span></span></button><div class="invite-open" id="invitation" hidden><p data-en="✧ A MAGICAL NIGHT ✧">✧ UNA NOCHE MÁGICA ✧</p><h3><span data-en="My quinceañera">Mis XV</span><br>Celeste</h3><p data-en="A celebration under the stars">Una celebración bajo las estrellas</p><div class="demo-count" id="count"></div><p style="font-size:.7rem" data-en="Sample countdown">Cuenta regresiva ilustrativa</p><button class="button outline" style="color:#f2dfaa;border-color:#d2bb7e;margin-top:18px" id="rsvp" data-en="RSVP (demo)">Confirmar asistencia (demo)</button><p id="rsvpStatus" role="status"></p></div>`,gift:`<h2 id="demoTitle">Una carta para vos</h2><p>Un pequeño detalle digital que se convierte en un recuerdo.</p><button class="button" id="openGift" style="margin-top:24px">Abrir mi sorpresa ♡</button><div class="letter-open" id="letter" hidden><h3>Para alguien especial</h3><p>Que nunca te falten motivos para sonreír, sueños por cumplir y personas que celebren lo bonito que hay en vos.</p><p>Con cariño, siempre. ♡</p></div>`,business:`<h2 id="demoTitle">Forma</h2><p>Catálogo ficticio para probar una experiencia de negocio. Seleccioná un producto.</p><div class="catalog-items"><button type="button" data-item="Vela aromática" aria-pressed="false">✧<br>Vela aromática<br>₡8.500</button><button type="button" data-item="Set de cuidado" aria-pressed="false">◯<br>Set de cuidado<br>₡12.000</button></div><p id="productStatus" role="status">Ningún producto seleccionado.</p><p style="margin-top:12px;font-size:.72rem">Productos y precios ilustrativos; no se realizan pedidos reales.</p>`};
 
@@ -115,12 +122,10 @@ function extraDemo(key){
 
 
 Object.assign(demos,{"birthday": "<div class=\"new-experience\" style=\"--a:#512d72;--b:#f4dcbf;--c:#f6e7f1\"><p class=\"new-kicker\">UNA VUELTA AL SOL</p><div class=\"new-ornament\" aria-hidden=\"true\">✷</div><h2 id=\"demoTitle\">¡Celebremos!</h2><p class=\"new-sub\">Cumpleaños · una experiencia digital</p><button type=\"button\" class=\"new-action sample-open\">Abrir invitación ↗</button><div class=\"sample-reveal\" hidden><p class=\"new-message\">Los mejores momentos se comparten. Te esperamos para brindar por un año más.</p><div class=\"new-details\"><small>FECHA DE MUESTRA</small><h3>20 · 06 · 2027</h3><p>4:00 p. m. · Lugar por definir</p><button class=\"new-action sample-rsvp\" type=\"button\">Confirmar asistencia</button><p class=\"sample-status\" aria-live=\"polite\"></p></div></div><button type=\"button\" class=\"music-toggle\" aria-pressed=\"false\">♫ Música</button><p class=\"new-help\">Música instrumental de muestra. El contenido y la temática se personalizan.</p></div>", "graduation": "<div class=\"new-experience\" style=\"--a:#193d40;--b:#e8cf9b;--c:#dce8df\"><p class=\"new-kicker\">CLASE 2027</p><div class=\"new-ornament\" aria-hidden=\"true\">✦</div><h2 id=\"demoTitle\">Lo logré.</h2><p class=\"new-sub\">Graduación · una experiencia digital</p><button type=\"button\" class=\"new-action sample-open\">Abrir invitación ↗</button><div class=\"sample-reveal\" hidden><p class=\"new-message\">Celebremos juntos el final de una etapa y el principio de otra.</p><div class=\"new-details\"><small>FECHA DE MUESTRA</small><h3>20 · 06 · 2027</h3><p>4:00 p. m. · Lugar por definir</p><button class=\"new-action sample-rsvp\" type=\"button\">Confirmar asistencia</button><p class=\"sample-status\" aria-live=\"polite\"></p></div></div><button type=\"button\" class=\"music-toggle\" aria-pressed=\"false\">♫ Música</button><p class=\"new-help\">Música instrumental de muestra. El contenido y la temática se personalizan.</p></div>", "baptism": "<div class=\"new-experience\" style=\"--a:#a1aab0;--b:#f8efe0;--c:#e8edf0\"><p class=\"new-kicker\">UN DÍA DE LUZ</p><div class=\"new-ornament\" aria-hidden=\"true\">✧</div><h2 id=\"demoTitle\">Mi bautizo</h2><p class=\"new-sub\">Bautizo · una experiencia digital</p><button type=\"button\" class=\"new-action sample-open\">Abrir invitación ↗</button><div class=\"sample-reveal\" hidden><p class=\"new-message\">Con mucho amor, te invitamos a acompañarnos en este momento tan especial.</p><div class=\"new-details\"><small>FECHA DE MUESTRA</small><h3>20 · 06 · 2027</h3><p>4:00 p. m. · Lugar por definir</p><button class=\"new-action sample-rsvp\" type=\"button\">Confirmar asistencia</button><p class=\"sample-status\" aria-live=\"polite\"></p></div></div><button type=\"button\" class=\"music-toggle\" aria-pressed=\"false\">♫ Música</button><p class=\"new-help\">Música instrumental de muestra. El contenido y la temática se personalizan.</p></div>", "valentine": "<div class=\"new-experience\" style=\"--a:#8a2949;--b:#f5c9d1;--c:#f7e4e6\"><p class=\"new-kicker\">14 DE FEBRERO</p><div class=\"new-ornament\" aria-hidden=\"true\">♡</div><h2 id=\"demoTitle\">Siempre vos.</h2><p class=\"new-sub\">San Valentín · una experiencia digital</p><button type=\"button\" class=\"new-action sample-open\">Abrir mi regalo ↗</button><div class=\"sample-reveal\" hidden><p class=\"new-message\">De todas las casualidades de la vida, mi favorita siempre serás vos. Gracias por hacer extraordinarios los días normales.</p><div class=\"new-signature\">Con cariño, para vos. ♡</div></div><button type=\"button\" class=\"music-toggle\" aria-pressed=\"false\">♫ Música</button><p class=\"new-help\">Música instrumental de muestra. El contenido y la temática se personalizan.</p></div>", "anniversary": "<div class=\"new-experience\" style=\"--a:#43304c;--b:#e7cfb2;--c:#eee4ef\"><p class=\"new-kicker\">NUESTRA HISTORIA</p><div class=\"new-ornament\" aria-hidden=\"true\">∞</div><h2 id=\"demoTitle\">Vos y yo.</h2><p class=\"new-sub\">Aniversario · una experiencia digital</p><button type=\"button\" class=\"new-action sample-open\">Abrir mi regalo ↗</button><div class=\"sample-reveal\" hidden><p class=\"new-message\">Cada capítulo a tu lado es un recuerdo que quiero guardar. Por todo lo vivido y por lo que nos queda por descubrir.</p><div class=\"new-signature\">Con cariño, para vos. ∞</div></div><button type=\"button\" class=\"music-toggle\" aria-pressed=\"false\">♫ Música</button><p class=\"new-help\">Música instrumental de muestra. El contenido y la temática se personalizan.</p></div>", "mother": "<div class=\"new-experience\" style=\"--a:#79624d;--b:#f0d7bc;--c:#f8eee5\"><p class=\"new-kicker\">CON TODO MI AMOR</p><div class=\"new-ornament\" aria-hidden=\"true\">❋</div><h2 id=\"demoTitle\">Gracias, mamá.</h2><p class=\"new-sub\">Día de la Madre · una experiencia digital</p><button type=\"button\" class=\"new-action sample-open\">Abrir mi regalo ↗</button><div class=\"sample-reveal\" hidden><p class=\"new-message\">Gracias por tu amor, tus abrazos y por ser mi lugar seguro. Hoy quiero recordarte lo especial que sos para mí.</p><div class=\"new-signature\">Con cariño, para vos. ❋</div></div><button type=\"button\" class=\"music-toggle\" aria-pressed=\"false\">♫ Música</button><p class=\"new-help\">Música instrumental de muestra. El contenido y la temática se personalizan.</p></div>", "father": "<div class=\"new-experience\" style=\"--a:#354a5d;--b:#d6e1e8;--c:#e4ebef\"><p class=\"new-kicker\">UN REGALO PARA VOS</p><div class=\"new-ornament\" aria-hidden=\"true\">✦</div><h2 id=\"demoTitle\">Para papá.</h2><p class=\"new-sub\">Día del Padre · una experiencia digital</p><button type=\"button\" class=\"new-action sample-open\">Abrir mi regalo ↗</button><div class=\"sample-reveal\" hidden><p class=\"new-message\">Gracias por enseñarme con paciencia, por las risas y por todos los pequeños momentos que llevo conmigo.</p><div class=\"new-signature\">Con cariño, para vos. ✦</div></div><button type=\"button\" class=\"music-toggle\" aria-pressed=\"false\">♫ Música</button><p class=\"new-help\">Música instrumental de muestra. El contenido y la temática se personalizan.</p></div>", "christmas": "<div class=\"new-experience\" style=\"--a:#284b40;--b:#e7c891;--c:#e1ebe4\"><p class=\"new-kicker\">TEMPORADA DE ABRAZOS</p><div class=\"new-ornament\" aria-hidden=\"true\">✷</div><h2 id=\"demoTitle\">Feliz Navidad.</h2><p class=\"new-sub\">Navidad · una experiencia digital</p><button type=\"button\" class=\"new-action sample-open\">Abrir mi regalo ↗</button><div class=\"sample-reveal\" hidden><p class=\"new-message\">Aunque esta Navidad no podamos estar juntos, quiero que sintás que estoy cerca. La distancia no cambia lo mucho que te quiero. Te mando un abrazo enorme, lleno de todos los recuerdos que compartimos. ¡Feliz Navidad!</p><div class=\"new-signature\">Con cariño, para vos. ✷</div></div><button type=\"button\" class=\"music-toggle\" aria-pressed=\"false\">♫ Música</button><p class=\"new-help\">Música instrumental de muestra. El contenido y la temática se personalizan.</p></div>", "newyear": "<div class=\"new-experience\" style=\"--a:#29273e;--b:#e6cf9d;--c:#e8e4ef\"><p class=\"new-kicker\">UN NUEVO CAPÍTULO</p><div class=\"new-ornament\" aria-hidden=\"true\">✧</div><h2 id=\"demoTitle\">Feliz año nuevo.</h2><p class=\"new-sub\">Año Nuevo · una experiencia digital</p><button type=\"button\" class=\"new-action sample-open\">Abrir mi regalo ↗</button><div class=\"sample-reveal\" hidden><p class=\"new-message\">Por las nuevas aventuras, las pequeñas alegrías y los sueños que están por cumplirse. ¡Que venga un año maravilloso!</p><div class=\"new-signature\">Con cariño, para vos. ✧</div></div><button type=\"button\" class=\"music-toggle\" aria-pressed=\"false\">♫ Música</button><p class=\"new-help\">Música instrumental de muestra. El contenido y la temática se personalizan.</p></div>", "brochure": "<div class=\"new-experience print-experience\" style=\"--a:#384b41;--b:#d8c5a1;--c:#e3e7dd\"><p class=\"new-kicker\">STELL BUSINESS / DISEÑO EDITORIAL</p><h2 id=\"demoTitle\">Brochure / folleto</h2><div class=\"print-fold\"><div><small>01 / NOSOTROS</small><h3>Diseño que transforma.</h3><p>Concepto, asesoría y espacios a medida.</p><div class=\"abstract-art\">◈</div></div><div><small>02 / SERVICIOS</small><h3>Un espacio para vos.</h3><p>Diseño interior<br>Asesoría de materiales<br>Renovación de espacios</p></div><div class=\"print-cover\"><small>ESTUDIO DE INTERIORES</small><i>◈</i><h3>FORMA</h3><p>Espacios que reflejan tu esencia. Diseño de interiores, asesoría y renovación.</p></div></div><p class=\"new-help\">Vista digital de muestra. En un pedido real preparamos los archivos con tamaño, sangrado y formato acordados con tu imprenta. No incluye impresión física.</p></div>", "cards": "<div class=\"new-experience print-experience\" style=\"--a:#272c3a;--b:#d3bc93;--c:#e3e1e8\"><p class=\"new-kicker\">STELL BUSINESS / DISEÑO EDITORIAL</p><h2 id=\"demoTitle\">Tarjetas de presentación</h2><div class=\"print-cards\"><div class=\"print-cover\"><i>◇</i><h3>NOVA</h3><small>ESTUDIO CREATIVO</small></div><div><small>ESTUDIO CREATIVO</small><h3>Lucía Vega</h3><p>Directora creativa<br>Contacto de ejemplo<br>Diseño con intención.</p></div></div><p class=\"new-help\">Vista digital de muestra. En un pedido real preparamos los archivos con tamaño, sangrado y formato acordados con tu imprenta. No incluye impresión física.</p></div>", "flyer": "<div class=\"new-experience print-experience\" style=\"--a:#6a3445;--b:#eed1b0;--c:#f1e1e5\"><p class=\"new-kicker\">STELL BUSINESS / DISEÑO EDITORIAL</p><h2 id=\"demoTitle\">Flyers y publicidad</h2><div class=\"print-flyer print-cover\"><small>NUEVA COLECCIÓN</small><i>✳</i><h3>AURA</h3><p>Descubrí una nueva forma de cuidar de vos. Conocé nuestra colección de bienestar.</p><span>CONOCÉ LA COLECCIÓN</span></div><p class=\"new-help\">Vista digital de muestra. En un pedido real preparamos los archivos con tamaño, sangrado y formato acordados con tu imprenta. No incluye impresión física.</p></div>"});
-document.querySelectorAll('.project').forEach(p=>p.addEventListener('click',()=>{clearInterval(timer);stopDemoMusic();body.innerHTML=demos[p.dataset.demo];dlg.showModal();extraDemo(p.dataset.demo);dlg.dataset.current=p.dataset.demo;const sampleOpen=body.querySelector(".sample-open");if(sampleOpen)sampleOpen.onclick=()=>{sampleOpen.hidden=true;body.querySelector(".sample-reveal").hidden=false};const sampleRsvp=body.querySelector(".sample-rsvp");if(sampleRsvp)sampleRsvp.onclick=()=>body.querySelector(".sample-status").textContent="Confirmación de ejemplo. No se guardaron datos.";if(p.dataset.demo==='event'){demoLang='es';body.querySelectorAll('[data-en]').forEach(el=>el.dataset.es=el.textContent);body.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{demoLang=b.dataset.lang;body.querySelectorAll('[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));body.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[demoLang]);const status=body.querySelector('#rsvpStatus');if(status.textContent)status.textContent=demoLang==='en'?'This is a sample RSVP. No data was saved.':'¡Así se vería una confirmación! No se registraron datos.'});document.querySelector('#openEnvelope').onclick=e=>{e.currentTarget.hidden=true;document.querySelector('#invitation').hidden=false;countdown()};document.querySelector('#rsvp').onclick=()=>document.querySelector('#rsvpStatus').textContent=demoLang==='en'?'This is a sample RSVP. No data was saved.':'¡Así se vería una confirmación! No se registraron datos.'}if(p.dataset.demo==='gift')document.querySelector('#openGift').onclick=e=>{e.currentTarget.hidden=true;document.querySelector('#letter').hidden=false};if(p.dataset.demo==='business')body.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{body.querySelectorAll('[data-item]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelector('#productStatus').textContent='Seleccionaste: '+b.dataset.item})}));dlg.querySelector('.close').onclick=()=>dlg.close();dlg.addEventListener('close',()=>{clearInterval(timer);stopDemoMusic();if(body.querySelector('iframe'))body.innerHTML='';});dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});
+document.querySelectorAll('.project').forEach(p=>p.addEventListener('click',()=>{clearInterval(timer);stopDemoMusic();body.innerHTML=demos[p.dataset.demo];dlg.showModal();extraDemo(p.dataset.demo);dlg.dataset.current=p.dataset.demo;const sampleOpen=body.querySelector(".sample-open");if(sampleOpen)sampleOpen.onclick=()=>{sampleOpen.hidden=true;body.querySelector(".sample-reveal").hidden=false};const sampleRsvp=body.querySelector(".sample-rsvp");if(sampleRsvp)sampleRsvp.onclick=()=>body.querySelector(".sample-status").textContent="Confirmación de ejemplo. No se guardaron datos.";if(p.dataset.demo==='event'){demoLang='es';body.querySelectorAll('[data-en]').forEach(el=>el.dataset.es=el.textContent);body.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{demoLang=b.dataset.lang;body.querySelectorAll('[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));body.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[demoLang]);const status=body.querySelector('#rsvpStatus');if(status.textContent)status.textContent=demoLang==='en'?'This is a sample RSVP. No data was saved.':'¡Así se vería una confirmación! No se registraron datos.'});document.querySelector('#openEnvelope').onclick=e=>{e.currentTarget.hidden=true;document.querySelector('#invitation').hidden=false;countdown()};document.querySelector('#rsvp').onclick=()=>document.querySelector('#rsvpStatus').textContent=demoLang==='en'?'This is a sample RSVP. No data was saved.':'¡Así se vería una confirmación! No se registraron datos.'}if(p.dataset.demo==='gift')document.querySelector('#openGift').onclick=e=>{e.currentTarget.hidden=true;document.querySelector('#letter').hidden=false};if(p.dataset.demo==='business')body.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{body.querySelectorAll('[data-item]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelector('#productStatus').textContent='Seleccionaste: '+b.dataset.item})}));dlg.querySelector('.close').onclick=()=>dlg.close();dlg.addEventListener('close',()=>{clearInterval(timer);stopDemoMusic()});dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});
 // Email endpoint: set when an email provider or backend is configured.
-// Pega aquí la URL /exec que te da Google Apps Script al implementar Codigo.gs
-const STELL_APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbzhqAWY6GhyzW1wm9aYdDemRJgzv7u3r8rdVpa1EFWSN1B81zB-nWwVb-egTC4GAG6yWw/exec';
-const STELL_QUOTE_ENDPOINT=STELL_APPS_SCRIPT_URL;
-const contactConfigured=false;const form=document.querySelector('#quote'),summary=document.querySelector('#summary');if(contactConfigured){document.querySelector('#contactNotice').textContent='Prepará tu solicitud y enviala por WhatsApp. Si preferís una llamada, coordinaremos el horario por ese medio.';document.querySelector('.form-note').textContent='Tus datos se incluyen en el mensaje únicamente cuando decidís enviarlo.'}document.querySelectorAll('[data-method]').forEach(b=>b.onclick=()=>{document.querySelector('#method').value=b.dataset.method;form.scrollIntoView({behavior:'smooth',block:'center'});form.querySelector('input').focus({preventScroll:true})});form.addEventListener('submit',async e=>{
+const STELL_QUOTE_ENDPOINT='';
+const STELL_WHATSAPP='';const contactConfigured=/^[1-9]\d{7,14}$/.test(STELL_WHATSAPP);const form=document.querySelector('#quote'),summary=document.querySelector('#summary');if(contactConfigured){document.querySelector('#contactNotice').textContent='Prepará tu solicitud y enviala por WhatsApp. Si preferís una llamada, coordinaremos el horario por ese medio.';document.querySelector('.form-note').textContent='Tus datos se incluyen en el mensaje únicamente cuando decidís enviarlo.'}document.querySelectorAll('[data-method]').forEach(b=>b.onclick=()=>{document.querySelector('#method').value=b.dataset.method;form.scrollIntoView({behavior:'smooth',block:'center'});form.querySelector('input').focus({preventScroll:true})});form.addEventListener('submit',async e=>{
  e.preventDefault();
  if(!form.reportValidity())return;
  const f=new FormData(form);
@@ -128,7 +133,7 @@ const contactConfigured=false;const form=document.querySelector('#quote'),summar
  const message=['Hola, STELL. Me gustaría solicitar una cotización.','','Nombre: '+quote.name,'Correo: '+quote.email,'Teléfono: '+quote.phone,'Servicio: '+quote.service,'Idioma: '+quote.language,'Música: '+quote.music,'Contacto preferido: '+quote.method,'Presupuesto: '+quote.budget,'Detalles: '+quote.details].join('\n');
  const emailSubject='Solicitud de cotización STELL · '+quote.service;
  document.querySelector('#summary').textContent=message;
- document.querySelector('#sendEmail').href='mailto:stellcreativestudio@gmail.com?subject='+encodeURIComponent(emailSubject)+'&body='+encodeURIComponent(message);
+ document.querySelector('#sendEmail').href='mailto:kendallsanchez76@gmail.com?subject='+encodeURIComponent(emailSubject)+'&body='+encodeURIComponent(message);
  document.querySelector('#result').hidden=false;
  const status=document.querySelector('#deliveryStatus');
  status.textContent='';
@@ -139,7 +144,7 @@ const contactConfigured=false;const form=document.querySelector('#quote'),summar
   sendButton.disabled=true;
   sendButton.textContent='Enviando…';
   try{
-   const response=await fetch(STELL_QUOTE_ENDPOINT,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...quote,action:'quote'})});
+   const response=await fetch(STELL_QUOTE_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(quote)});
    const payload=await response.json().catch(()=>({}));
    if(!response.ok||payload.ok!==true)throw new Error('No se confirmó el envío.');
    status.dataset.state='success';
@@ -155,11 +160,14 @@ const contactConfigured=false;const form=document.querySelector('#quote'),summar
   status.dataset.state='draft';
   status.textContent='Solicitud preparada. Abrí el borrador y confirmá el envío desde tu correo.';
  }
- 
+ if(contactConfigured){
+  document.querySelector('#sendWA').href='https://wa.me/'+STELL_WHATSAPP+'?text='+encodeURIComponent(message);
+  document.querySelector('#sendWA').hidden=false;
+ }
  document.querySelector('#copyStatus').textContent='';
 });document.querySelector('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary.textContent);document.querySelector('#copyStatus').textContent='Solicitud copiada.'}catch{const r=document.createRange();r.selectNodeContents(summary);const s=window.getSelection();s.removeAllRanges();s.addRange(r);document.querySelector('#copyStatus').textContent='Texto seleccionado. Podés copiarlo manualmente.'}};document.querySelector('#year').textContent=new Date().getFullYear();
 
-const demoServices={"real_melanie": "Invitación de cumpleaños (Estilo Melanie · 17 años)", "real_mariana": "Invitación de XV años (Estilo Mariana · Noche Estrellada)", "event": "Invitación de XV años", "wedding": "Invitación de boda", "qr": "QR para mesas y álbum digital", "tables": "Buscador de mesas", "baby": "Invitación de baby shower", "gift": "Carta digital personalizada", "business": "Catálogo digital", "menuqr": "Menú digital QR", "website": "Desarrollo web", "birthday": "Invitación de cumpleaños", "graduation": "Invitación de graduación", "baptism": "Invitación de bautizo", "valentine": "Regalo de San Valentín", "anniversary": "Regalo de aniversario", "mother": "Regalo Día de la Madre", "father": "Regalo Día del Padre", "christmas": "Regalo de Navidad", "newyear": "Regalo de Año Nuevo", "brochure": "Brochure / folleto imprimible", "cards": "Tarjeta de presentación imprimible", "flyer": "Flyer / material publicitario"};document.querySelector("#quoteDemo").onclick=()=>{const v=demoServices[dlg.dataset.current];dlg.close();svc.value=v||"Otro proyecto";document.querySelector("#contacto").scrollIntoView();svc.focus({preventScroll:true})};
+const demoServices={"event": "Invitación de XV años", "wedding": "Invitación de boda", "qr": "QR para mesas y álbum digital", "tables": "Buscador de mesas", "baby": "Invitación de baby shower", "gift": "Carta digital personalizada", "business": "Catálogo digital", "menuqr": "Menú digital QR", "website": "Desarrollo web", "birthday": "Invitación de cumpleaños", "graduation": "Invitación de graduación", "baptism": "Invitación de bautizo", "valentine": "Regalo de San Valentín", "anniversary": "Regalo de aniversario", "mother": "Regalo Día de la Madre", "father": "Regalo Día del Padre", "christmas": "Regalo de Navidad", "newyear": "Regalo de Año Nuevo", "brochure": "Brochure / folleto imprimible", "cards": "Tarjeta de presentación imprimible", "flyer": "Flyer / material publicitario"};document.querySelector("#quoteDemo").onclick=()=>{const v=demoServices[dlg.dataset.current];dlg.close();svc.value=v||"Otro proyecto";document.querySelector("#contacto").scrollIntoView();svc.focus({preventScroll:true})};
 
 document.querySelectorAll('[data-feature]').forEach(b=>b.addEventListener('click',()=>{const target=document.querySelector('.project[data-demo="'+b.dataset.feature+'"]');if(target)target.click()}));
 
@@ -190,287 +198,4 @@ document.querySelectorAll('.look-views [data-view]').forEach(b=>b.addEventListen
  document.querySelectorAll('.look-views [data-view]').forEach(btn=>btn.addEventListener('click',()=>{const img=btn.closest('.look-card').querySelector('img');img.classList.remove('stell-swap');if(!reduced.matches)requestAnimationFrame(()=>img.classList.add('stell-swap'))}));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.focus()}});
  const desktop=matchMedia('(min-width:1101px)');desktop.addEventListener('change',e=>{if(e.matches){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}});
-})();
-
-
-/* ====== Stell Cart + AI Assistant Integration ====== */
-(() => {
-  const STORAGE_KEY = 'stell_creative_cart_v1';
-  let cart = [];
-  try { cart = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { cart = []; }
-  let chatHistory = [];
-  let lastUserIdea = '';
-
-  const navCartBtn = document.getElementById('navCartBtn');
-  const navCartCount = document.getElementById('navCartCount');
-  const cartFab = document.getElementById('stellCartFab');
-  const cartCount = document.getElementById('stellCartCount');
-  const cartDrawer = document.getElementById('stellCartDrawer');
-  const cartBackdrop = document.getElementById('stellCartBackdrop');
-  const cartClose = document.getElementById('stellCartClose');
-  const cartItemsEl = document.getElementById('stellCartItems');
-  const catalogSelect = document.getElementById('stellCatalogSelect');
-  const addCatalogBtn = document.getElementById('stellAddCatalogItem');
-  const cartForm = document.getElementById('stellCartForm');
-  const cartStatus = document.getElementById('stellCartStatus');
-  const cartSubmit = document.getElementById('stellCartSubmit');
-  const addDemoBtn = document.getElementById('addDemoToCart');
-
-  const chatFab = document.getElementById('stellChatFab');
-  const chatBox = document.getElementById('stellChatBox');
-  const chatClose = document.getElementById('stellChatClose');
-  const chatMessages = document.getElementById('stellChatMessages');
-  const chatForm = document.getElementById('stellChatForm');
-  const chatInput = document.getElementById('stellChatInput');
-  const chatSend = document.getElementById('stellChatSend');
-  const chatToCartBtn = document.getElementById('stellChatToCart');
-
-  function saveCart() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); } catch {}
-    renderCart();
-  }
-
-  function addItem(name) {
-    if (!name) return;
-    const found = cart.find(i => i.name === name);
-    if (found) found.qty += 1;
-    else cart.push({ name, qty: 1 });
-    saveCart();
-  }
-
-  function renderCart() {
-    const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-    if (cartCount) cartCount.textContent = String(totalQty);
-    if (navCartCount) navCartCount.textContent = String(totalQty);
-    if (!cartItemsEl) return;
-
-    if (!cart.length) {
-      cartItemsEl.innerHTML = '<div class="stell-cart-empty">Todavía no agregaste servicios. Elegí uno arriba o desde cualquier muestra del catálogo.</div>';
-      return;
-    }
-
-    cartItemsEl.innerHTML = '';
-    cart.forEach((item, idx) => {
-      const row = document.createElement('div');
-      row.className = 'stell-cart-item';
-      row.innerHTML = `
-        <strong>${item.name.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</strong>
-        <div class="stell-cart-item-ctrl">
-          <button type="button" class="stell-qty-btn" data-dec="${idx}" aria-label="Disminuir cantidad">−</button>
-          <span>${item.qty}</span>
-          <button type="button" class="stell-qty-btn" data-inc="${idx}" aria-label="Aumentar cantidad">＋</button>
-          <button type="button" class="stell-remove-btn" data-del="${idx}" aria-label="Quitar del carrito">✕</button>
-        </div>
-      `;
-      cartItemsEl.appendChild(row);
-    });
-  }
-
-  function openCart() {
-    if (!cartDrawer) return;
-    if (chatBox) { chatBox.hidden = true; chatFab?.setAttribute('aria-expanded', 'false'); }
-    cartDrawer.hidden = false;
-    if (cartBackdrop) cartBackdrop.hidden = false;
-    cartFab?.setAttribute('aria-expanded', 'true');
-    renderCart();
-    cartClose?.focus({ preventScroll: true });
-  }
-
-  function closeCart() {
-    if (!cartDrawer) return;
-    cartDrawer.hidden = true;
-    if (cartBackdrop) cartBackdrop.hidden = true;
-    cartFab?.setAttribute('aria-expanded', 'false');
-  }
-
-  navCartBtn?.addEventListener('click', openCart);
-  cartFab?.addEventListener('click', () => (cartDrawer.hidden ? openCart() : closeCart()));
-  cartClose?.addEventListener('click', closeCart);
-  cartBackdrop?.addEventListener('click', closeCart);
-
-  addCatalogBtn?.addEventListener('click', () => {
-    const val = catalogSelect?.value;
-    if (!val) {
-      catalogSelect?.focus();
-      return;
-    }
-    addItem(val);
-    catalogSelect.value = '';
-  });
-
-  cartItemsEl?.addEventListener('click', (e) => {
-    const dec = e.target.closest('[data-dec]');
-    const inc = e.target.closest('[data-inc]');
-    const del = e.target.closest('[data-del]');
-    if (dec) {
-      const idx = Number(dec.dataset.dec);
-      if (cart[idx].qty > 1) cart[idx].qty -= 1;
-      else cart.splice(idx, 1);
-      saveCart();
-    } else if (inc) {
-      const idx = Number(inc.dataset.inc);
-      cart[idx].qty += 1;
-      saveCart();
-    } else if (del) {
-      cart.splice(Number(del.dataset.del), 1);
-      saveCart();
-    }
-  });
-
-  addDemoBtn?.addEventListener('click', () => {
-    const dlgEl = document.getElementById('demo');
-    const key = dlgEl?.dataset?.current;
-    const svcName = (typeof demoServices !== 'undefined' && demoServices[key]) ? demoServices[key] : 'Proyecto personalizado';
-    addItem(svcName);
-    dlgEl?.close();
-    openCart();
-  });
-
-  cartForm?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!cart.length) {
-      cartStatus.dataset.state = 'error';
-      cartStatus.textContent = 'Por favor seleccioná al menos un producto del catálogo.';
-      catalogSelect?.focus();
-      return;
-    }
-
-    const orderPayload = {
-      action: 'order',
-      cliente: {
-        nombre: document.getElementById('cartName').value.trim(),
-        email: document.getElementById('cartEmail').value.trim(),
-        celular: document.getElementById('cartPhone').value.trim(),
-        idea: document.getElementById('cartIdea').value.trim()
-      },
-      items: cart
-    };
-
-    if (!STELL_APPS_SCRIPT_URL) {
-      cartStatus.dataset.state = 'error';
-      cartStatus.textContent = 'Falta configurar STELL_APPS_SCRIPT_URL en assets/js/stell.js con la URL /exec de Google Apps Script.';
-      return;
-    }
-
-    const originalText = cartSubmit.textContent;
-    cartSubmit.disabled = true;
-    cartSubmit.textContent = 'Enviando pedido...';
-    cartStatus.textContent = '';
-    cartStatus.dataset.state = '';
-
-    try {
-      const res = await fetch(STELL_APPS_SCRIPT_URL, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(orderPayload)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.ok !== true) {
-        throw new Error(data.message || 'No se pudo confirmar el envío.');
-      }
-      cartStatus.dataset.state = 'ok';
-      cartStatus.textContent = '¡Pedido enviado! Tu pedido está siendo revisado por uno de nuestros colaboradores. Revisá tu correo electrónico.';
-      cart = [];
-      saveCart();
-      cartForm.reset();
-    } catch (err) {
-      cartStatus.dataset.state = 'error';
-      cartStatus.textContent = 'Hubo un error al enviar el pedido. Intentá nuevamente en unos segundos.';
-    } finally {
-      cartSubmit.disabled = false;
-      cartSubmit.textContent = originalText;
-    }
-  });
-
-  // --- AI CHATBOT ---
-  function toggleChat() {
-    if (!chatBox) return;
-    const willOpen = chatBox.hidden;
-    if (willOpen) closeCart();
-    chatBox.hidden = !willOpen;
-    chatFab?.setAttribute('aria-expanded', String(willOpen));
-    if (willOpen) chatInput?.focus({ preventScroll: true });
-  }
-
-  function appendChatMsg(text, isUser) {
-    const div = document.createElement('div');
-    div.className = 'stell-msg ' + (isUser ? 'stell-msg-user' : 'stell-msg-bot');
-    div.textContent = text;
-    chatMessages.appendChild(div);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-    return div;
-  }
-
-  async function sendChat(text) {
-    const msg = text.trim();
-    if (!msg) return;
-    lastUserIdea = lastUserIdea ? (lastUserIdea + ' | ' + msg) : msg;
-    appendChatMsg(msg, true);
-    chatInput.value = '';
-
-    const loadingEl = appendChatMsg('Escribiendo...', false);
-    chatSend.disabled = true;
-
-    if (!STELL_APPS_SCRIPT_URL) {
-      loadingEl.textContent = 'Para activar el asistente IA en vivo, implementá apps_script_SOLO_EN_GOOGLE/Codigo.gs en Google Apps Script y pegá la URL /exec en STELL_APPS_SCRIPT_URL dentro de assets/js/stell.js.';
-      chatSend.disabled = false;
-      return;
-    }
-
-    try {
-      const res = await fetch(STELL_APPS_SCRIPT_URL, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'chat',
-          mensaje: msg,
-          historial: chatHistory.slice(-10)
-        })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (data.ok && data.reply) {
-        loadingEl.textContent = data.reply;
-        chatHistory.push({ role: 'user', parts: [{ text: msg }] });
-        chatHistory.push({ role: 'model', parts: [{ text: data.reply }] });
-      } else {
-        console.error('Stell IA error:', data);
-        loadingEl.textContent = 'No pude responder en este momento. Podés abrir el carrito directamente para enviar tu pedido.';
-      }
-    } catch {
-      loadingEl.textContent = 'Error de conexión con el asistente. Intentá de nuevo o usá el carrito para enviar tu pedido.';
-    } finally {
-      chatSend.disabled = false;
-      chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
-  }
-
-  chatFab?.addEventListener('click', toggleChat);
-  chatClose?.addEventListener('click', toggleChat);
-  chatForm?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    sendChat(chatInput.value);
-  });
-
-  document.querySelectorAll('[data-quick-msg]').forEach(btn => {
-    btn.addEventListener('click', () => sendChat(btn.dataset.quickMsg));
-  });
-
-  chatToCartBtn?.addEventListener('click', () => {
-    const ideaEl = document.getElementById('cartIdea');
-    if (ideaEl && lastUserIdea && !ideaEl.value.trim()) {
-      ideaEl.value = lastUserIdea;
-    }
-    openCart();
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      if (cartDrawer && !cartDrawer.hidden) closeCart();
-      if (chatBox && !chatBox.hidden) toggleChat();
-    }
-  });
-
-  renderCart();
 })();
