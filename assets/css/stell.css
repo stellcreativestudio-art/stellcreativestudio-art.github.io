@@ -1164,29 +1164,48 @@ img{
     box-shadow:0 8px 20px rgba(21,13,29,.28);
   }
 
-  /* AI Chatbot: cleanly below header on mobile, zero clipped chips */
+  /* AI Chatbot: cleanly below header on mobile, keyboard-safe & zero clipped controls */
   .stell-chat{
-    inset:max(70px, calc(env(safe-area-inset-top, 0px) + 66px)) 10px max(10px, env(safe-area-inset-bottom, 10px)) 10px;
+    position:fixed;
+    top:max(68px, calc(env(safe-area-inset-top, 0px) + 64px));
+    left:10px;
+    right:10px;
+    bottom:max(10px, env(safe-area-inset-bottom, 10px));
     width:auto;
     height:auto;
     max-height:none;
     z-index:160;
     border-radius:16px;
+    overscroll-behavior:contain;
   }
   .stell-chat-head{
     padding:12px 14px;
+    flex:0 0 auto;
+  }
+  .stell-chat-head>div{
+    min-width:0;
   }
   .stell-chat-head strong{
     font-size:1rem;
   }
+  .stell-icon-close{
+    flex:0 0 36px;
+    width:36px;
+    height:36px;
+    touch-action:manipulation;
+  }
   .stell-chat-messages{
+    flex:1 1 auto;
+    min-height:0;
     padding:12px;
-    font-size:.86rem;
+    font-size:.88rem;
+    overscroll-behavior:contain;
   }
   .stell-chat-quick{
     display:flex;
     flex-wrap:wrap;
     overflow:visible;
+    flex:0 0 auto;
     gap:6px;
     padding:8px 10px;
   }
@@ -1195,17 +1214,31 @@ img{
     white-space:nowrap;
     padding:6px 10px;
     font-size:.72rem;
-    min-height:32px;
+    min-height:34px;
+    touch-action:manipulation;
   }
   .stell-chat-form{
+    display:flex;
+    align-items:center;
+    flex:0 0 auto;
     padding:9px 10px;
     gap:8px;
+  }
+  .stell-chat-form input{
+    flex:1 1 auto;
+    min-width:0;
+    width:100%;
+    min-height:42px;
+    padding:9px 12px;
+    font-size:16px;
   }
   .stell-chat-form button{
     min-height:42px;
     padding:0 14px;
-    font-size:.8rem;
+    font-size:.82rem;
     flex:0 0 auto;
+    white-space:nowrap;
+    touch-action:manipulation;
   }
 
   /* Cart Drawer: full container width (no 100vw overflow) & proportional controls */

@@ -139,7 +139,7 @@ const contactConfigured=false;const form=document.querySelector('#quote'),summar
   sendButton.disabled=true;
   sendButton.textContent='Enviando…';
   try{
-   const response=await fetch(STELL_QUOTE_ENDPOINT,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...quote,action:'quote'})});
+   const response=await fetch(STELL_QUOTE_ENDPOINT,{method:'POST',mode:'cors',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...quote,action:'quote'})});
    const payload=await response.json().catch(()=>({}));
    if(!response.ok||payload.ok!==true)throw new Error('No se confirmó el envío.');
    status.dataset.state='success';
@@ -367,6 +367,8 @@ document.querySelectorAll('.look-views [data-view]').forEach(b=>b.addEventListen
     try {
       const res = await fetch(STELL_APPS_SCRIPT_URL, {
         method: 'POST',
+        mode: 'cors',
+        credentials: 'omit',
         redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(orderPayload)
@@ -390,13 +392,65 @@ document.querySelectorAll('.look-views [data-view]').forEach(b=>b.addEventListen
   });
 
   // --- AI CHATBOT ---
+  const isMobileViewport = () => window.matchMedia('(max-width: 640px)').matches;
+
+  function syncChatViewport() {
+    if (!chatBox || chatBox.hidden) return;
+    if (!isMobileViewport()) {
+      chatBox.style.top = '';
+      chatBox.style.bottom = '';
+      chatBox.style.height = '';
+      return;
+    }
+    const vv = window.visualViewport;
+    if (vv) {
+      const topPad = vv.height < window.innerHeight * 0.78 ? 8 : 68;
+      const top = Math.max(8, Math.round(vv.offsetTop + topPad));
+      const height = Math.max(240, Math.round(vv.height - topPad - 10));
+      chatBox.style.top = top + 'px';
+      chatBox.style.bottom = 'auto';
+      chatBox.style.height = height + 'px';
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+  }
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncChatViewport);
+    window.visualViewport.addEventListener('scroll', syncChatViewport);
+  }
+  window.addEventListener('resize', syncChatViewport);
+
+  function openChat() {
+    if (!chatBox) return;
+    closeCart();
+    chatBox.hidden = false;
+    chatFab?.setAttribute('aria-expanded', 'true');
+    if (isMobileViewport()) {
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+      syncChatViewport();
+    } else {
+      chatInput?.focus({ preventScroll: true });
+    }
+  }
+
+  function closeChat() {
+    if (!chatBox) return;
+    chatBox.hidden = true;
+    chatBox.style.top = '';
+    chatBox.style.bottom = '';
+    chatBox.style.height = '';
+    chatFab?.setAttribute('aria-expanded', 'false');
+    if (!document.body.classList.contains('panel-lock') && (!cartDrawer || cartDrawer.hidden)) {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    }
+  }
+
   function toggleChat() {
     if (!chatBox) return;
-    const willOpen = chatBox.hidden;
-    if (willOpen) closeCart();
-    chatBox.hidden = !willOpen;
-    chatFab?.setAttribute('aria-expanded', String(willOpen));
-    if (willOpen) chatInput?.focus({ preventScroll: true });
+    if (chatBox.hidden) openChat();
+    else closeChat();
   }
 
   function appendChatMsg(text, isUser) {
@@ -408,46 +462,61 @@ document.querySelectorAll('.look-views [data-view]').forEach(b=>b.addEventListen
     return div;
   }
 
+  let chatBusy = false;
+
   async function sendChat(text) {
-    const msg = text.trim();
-    if (!msg) return;
+    const msg = String(text || '').trim();
+    if (!msg || chatBusy) return;
+    chatBusy = true;
     lastUserIdea = lastUserIdea ? (lastUserIdea + ' | ' + msg) : msg;
     appendChatMsg(msg, true);
-    chatInput.value = '';
+    if (chatInput) chatInput.value = '';
 
     const loadingEl = appendChatMsg('Escribiendo...', false);
-    chatSend.disabled = true;
+    if (chatSend) chatSend.disabled = true;
 
     if (!STELL_APPS_SCRIPT_URL) {
       loadingEl.textContent = 'Para activar el asistente IA en vivo, implementá apps_script_SOLO_EN_GOOGLE/Codigo.gs en Google Apps Script y pegá la URL /exec en STELL_APPS_SCRIPT_URL dentro de assets/js/stell.js.';
-      chatSend.disabled = false;
+      if (chatSend) chatSend.disabled = false;
+      chatBusy = false;
       return;
     }
+
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 25000) : null;
 
     try {
       const res = await fetch(STELL_APPS_SCRIPT_URL, {
         method: 'POST',
+        mode: 'cors',
+        credentials: 'omit',
         redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        signal: controller ? controller.signal : undefined,
         body: JSON.stringify({
           action: 'chat',
           mensaje: msg,
           historial: chatHistory.slice(-10)
         })
       });
-      const data = await res.json().catch(() => ({}));
+      const rawText = await res.text();
+      let data = {};
+      try { data = JSON.parse(rawText); } catch { data = {}; }
       if (data.ok && data.reply) {
         loadingEl.textContent = data.reply;
         chatHistory.push({ role: 'user', parts: [{ text: msg }] });
         chatHistory.push({ role: 'model', parts: [{ text: data.reply }] });
       } else {
-        console.error('Stell IA error:', data);
+        console.error('Stell IA error:', res.status, data, rawText);
         loadingEl.textContent = 'No pude responder en este momento. Podés abrir el carrito directamente para enviar tu pedido.';
       }
-    } catch {
+    } catch (err) {
+      console.error('Stell IA fetch error:', err);
       loadingEl.textContent = 'Error de conexión con el asistente. Intentá de nuevo o usá el carrito para enviar tu pedido.';
     } finally {
-      chatSend.disabled = false;
+      if (timeoutId) clearTimeout(timeoutId);
+      if (chatSend) chatSend.disabled = false;
+      chatBusy = false;
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
   }
