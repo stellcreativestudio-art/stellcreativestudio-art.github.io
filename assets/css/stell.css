@@ -463,3 +463,163 @@ section.panel-active#proceso .step:last-child p{color:#e9deec}
  .social-contact{border-radius:12px}
 }
 @media(prefers-reduced-motion:reduce){section.panel-active#proceso .step,.social-chip{transition:none!important}}
+
+
+/* ====== Stell Cart & AI Assistant ====== */
+.nav-cart-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--white);color:var(--ink);
+  padding:9px 14px;border-radius:999px;font-size:.78rem;font-weight:700;
+  transition:.2s;min-height:40px;
+}
+.nav-cart-btn:hover{border-color:var(--plum);background:var(--lav);color:var(--plum)}
+.nav-cart-badge,.stell-fab-badge{
+  display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;
+  border-radius:999px;background:var(--plum);color:#fff;font-size:.7rem;font-weight:700;
+}
+.demo-quote-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+.stell-fabs{
+  position:fixed;right:20px;bottom:max(78px,calc(env(safe-area-inset-bottom) + 74px));
+  z-index:120;display:flex;gap:10px;align-items:center;
+}
+.stell-fab{
+  display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 16px;
+  border-radius:999px;font-size:.8rem;font-weight:700;transition:transform .2s,box-shadow .2s;
+  box-shadow:0 10px 26px rgba(33,27,41,.22);
+}
+.stell-fab:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(33,27,41,.28)}
+.stell-fab-ai{background:var(--white);color:var(--plum);border:1px solid #cbbce0}
+.stell-fab-cart{background:linear-gradient(120deg,#211b29,#58416f);color:#fff;border:1px solid #ffffff30}
+.stell-fab-cart .stell-fab-badge{background:#fff;color:var(--ink)}
+
+/* AI Chat Box */
+.stell-chat{
+  position:fixed;right:20px;bottom:max(134px,calc(env(safe-area-inset-bottom) + 130px));
+  width:min(calc(100vw - 32px),370px);height:min(520px,calc(100svh - 170px));
+  z-index:135;background:var(--paper);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 22px 54px rgba(21,13,29,.28);display:flex;flex-direction:column;overflow:hidden;
+}
+.stell-chat[hidden]{display:none!important}
+.stell-chat-head{
+  background:linear-gradient(120deg,#211b29,#58416f);color:#fff;
+  padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+.stell-chat-head strong{display:block;font-family:var(--serif);font-size:1.1rem;font-weight:400;letter-spacing:-.01em}
+.stell-chat-head small{display:block;font-size:.7rem;opacity:.85;margin-top:2px}
+.stell-icon-close{
+  width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.12);color:#fff;font-size:1.3rem;line-height:1;
+  display:grid;place-items:center;flex:none;
+}
+.stell-icon-close:hover{background:rgba(255,255,255,.24)}
+.stell-chat-messages{
+  flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;
+  background:var(--paper);font-size:.86rem;line-height:1.5;
+}
+.stell-msg{padding:10px 13px;border-radius:12px;max-width:86%;word-wrap:break-word;white-space:pre-wrap}
+.stell-msg-bot{background:var(--lav);color:var(--ink);align-self:flex-start;border-bottom-left-radius:4px}
+.stell-msg-user{background:var(--ink);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.stell-chat-quick{
+  display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;
+  background:#f6f3fa;border-top:1px solid var(--line);
+}
+.stell-chip-btn{
+  border:1px solid #cfc4de;background:var(--white);color:var(--plum);
+  border-radius:999px;padding:5px 10px;font-size:.7rem;font-weight:700;transition:.15s;
+}
+.stell-chip-btn:hover{background:var(--plum);color:#fff;border-color:var(--plum)}
+.stell-chip-accent{background:var(--plum);color:#fff;border-color:var(--plum)}
+.stell-chat-form{
+  display:flex;gap:8px;padding:10px 12px;background:var(--white);border-top:1px solid var(--line);
+}
+.stell-chat-form input{
+  flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:.84rem;
+}
+.stell-chat-form button{
+  background:var(--ink);color:#fff;border:0;border-radius:8px;padding:0 14px;font-size:.8rem;font-weight:700;
+}
+.stell-chat-form button:hover{background:var(--plum)}
+.stell-chat-form button:disabled{opacity:.6;cursor:wait}
+
+/* Cart Drawer */
+.stell-cart-backdrop{
+  position:fixed;inset:0;z-index:140;background:rgba(21,13,29,.48);backdrop-filter:blur(4px);
+}
+.stell-cart-backdrop[hidden]{display:none!important}
+.stell-cart-drawer{
+  position:fixed;top:0;right:0;z-index:145;width:min(100vw,440px);height:100svh;
+  background:var(--paper);border-left:1px solid var(--line);
+  box-shadow:-16px 0 42px rgba(21,13,29,.22);display:flex;flex-direction:column;
+}
+.stell-cart-drawer[hidden]{display:none!important}
+.stell-cart-head{
+  background:linear-gradient(120deg,#211b29,#58416f);color:#fff;
+  padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;
+}
+.stell-cart-head .eyebrow{color:#dfd1f0;font-size:.6rem}
+.stell-cart-head h3{font-family:var(--serif);font-size:1.55rem;font-weight:400;margin-top:4px;color:#fff}
+.stell-cart-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:18px}
+.stell-cart-block{display:flex;flex-direction:column;gap:10px}
+.stell-cart-label{font-size:.78rem;font-weight:700;color:var(--ink)}
+.stell-catalog-picker{display:flex;gap:8px;align-items:stretch}
+.stell-catalog-picker select{
+  flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:6px;
+  background:var(--white);color:var(--ink);font-size:.84rem;
+}
+.stell-add-btn{padding:10px 14px!important;min-height:42px!important;gap:6px!important;white-space:nowrap}
+.stell-cart-items{display:flex;flex-direction:column;gap:8px}
+.stell-cart-empty{
+  padding:14px;border:1px dashed #c8bed6;border-radius:8px;
+  text-align:center;font-size:.82rem;color:var(--muted);background:#faf8fc;
+}
+.stell-cart-item{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--white);
+}
+.stell-cart-item strong{display:block;font-size:.85rem;color:var(--ink)}
+.stell-cart-item-ctrl{display:flex;align-items:center;gap:6px;flex:none}
+.stell-qty-btn{
+  width:28px;height:28px;border-radius:6px;border:1px solid var(--line);
+  background:var(--paper);color:var(--ink);font-weight:700;display:grid;place-items:center;
+}
+.stell-qty-btn:hover{background:var(--lav);border-color:var(--plum)}
+.stell-remove-btn{border:0;background:none;color:#9b2c5a;font-size:1rem;padding:4px 6px}
+.stell-cart-form{display:flex;flex-direction:column;gap:12px;padding-top:12px;border-top:1px solid var(--line)}
+.stell-field{display:flex;flex-direction:column;gap:5px}
+.stell-field label{font-size:.78rem;font-weight:700;color:var(--ink)}
+.stell-field input,.stell-field textarea{
+  padding:11px 12px;border:1px solid var(--line);border-radius:6px;
+  background:var(--white);color:var(--ink);font-size:.88rem;width:100%;
+}
+.stell-field textarea{resize:vertical;min-height:90px}
+.stell-cart-status{font-size:.83rem;font-weight:600;min-height:1.2em}
+.stell-cart-status[data-state="ok"]{color:#1d6f42}
+.stell-cart-status[data-state="error"]{color:#a8244b}
+.stell-submit-btn{width:100%;justify-content:center}
+.stell-cart-footnote{font-size:.74rem;color:var(--muted);line-height:1.45;text-align:center}
+
+@media(max-width:640px){
+  .stell-fabs{right:14px;bottom:max(76px,calc(env(safe-area-inset-bottom) + 72px));gap:8px}
+  .stell-fab{padding:9px 13px;font-size:.75rem;min-height:42px}
+  .stell-chat{right:14px;width:calc(100vw - 28px);bottom:max(126px,calc(env(safe-area-inset-bottom) + 122px))}
+}
+
+
+/* ====== Real Portfolio Iframe Preview ====== */
+.real-demo-wrap{
+  display:flex;flex-direction:column;gap:12px;text-align:left;
+}
+.real-demo-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;
+}
+.real-demo-bar strong{font-family:var(--serif);font-size:1.15rem;color:var(--ink);display:block}
+.real-demo-bar small{font-size:.76rem;color:var(--muted)}
+.real-demo-frame{
+  width:100%;height:min(72dvh,680px);border:1px solid var(--line);border-radius:12px;
+  background:#fff;display:block;
+}
+@media(max-width:640px){
+  .real-demo-frame{height:65dvh}
+}

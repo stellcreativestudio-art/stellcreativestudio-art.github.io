@@ -1,19 +1,30 @@
-# Stell Creative Studio
+# Stell Creative Studio — Sitio Web con Carrito e IA
 
-## Archivos del sitio
+## Contenido del paquete
 
-- STELL.html: página principal HTML5.
-- assets/css/stell.css: estilos, animaciones y adaptación responsive.
-- assets/js/stell.js: navegación, paneles, demos y formulario de cotización.
+- `STELL.html`: Página principal con el catálogo, el carrito de pedidos y el asistente virtual con IA.
+- `assets/css/stell.css`: Estilos del sitio, carrito lateral y ventana del chatbot.
+- `assets/js/stell.js`: Lógica del catálogo, demos, carrito de pedidos y conexión con el backend.
+- `apps_script_SOLO_EN_GOOGLE/Codigo.gs`: Código del servidor para Google Apps Script (envío de correos desde `stellcreativestudio@gmail.com` con copia oculta a `Krystellcabalceta@gmail.com` y conexión segura a la IA).
 
-Extrae el paquete completo y abre STELL.html en el navegador; mantén la carpeta assets junto al HTML.
+> **Importante de seguridad:** Cuando subas la página a Cloudflare Pages, Netlify o GitHub Pages, sube únicamente `STELL.html` (puedes renombrarlo a `index.html`) y la carpeta `assets/`. **NO subas** la carpeta `apps_script_SOLO_EN_GOOGLE/` al hosting público para mantener privada tu API Key.
 
-## Navegación
+## Pasos para activarlo (3 minutos)
 
-La portada permanece como página base. Los enlaces de navegación muestran las secciones como paneles superpuestos con fondo desenfocado, transición de entrada, botón Volver, cierre con clic fuera y Escape. El panel contiene una sola sección y permite desplazarse por su contenido.
+1. Inicia sesión en [script.google.com](https://script.google.com) con la cuenta **`stellcreativestudio@gmail.com`**.
+2. Haz clic en **Nuevo proyecto**, borra el contenido inicial y pega todo el código de `apps_script_SOLO_EN_GOOGLE/Codigo.gs`.
+3. Guarda el proyecto y haz clic en **Implementar > Nueva implementación > Aplicación web**:
+   - **Ejecutar como:** Yo (`stellcreativestudio@gmail.com`)
+   - **Quién tiene acceso:** Cualquier usuario
+4. Autoriza los permisos cuando Google lo solicite y copia la **URL de la aplicación web** (termina en `/exec`).
+5. Abre `assets/js/stell.js`, busca la línea:
+   ```javascript
+   const STELL_APPS_SCRIPT_URL='';
+   ```
+   y pega tu URL entre las comillas.
+6. Guarda los cambios y abre `STELL.html` o súbelo a tu hosting gratuito (Cloudflare Pages, Netlify o GitHub Pages).
 
-## Cotizaciones y correo
+## Estado de conexión
 
-Sin proveedor configurado, el formulario crea un borrador mailto a kendallsanchez76@gmail.com; el visitante confirma el envío desde su correo.
-
-Cuando exista un backend o función serverless, define STELL_QUOTE_ENDPOINT en assets/js/stell.js con una ruta HTTPS. El navegador envía POST JSON con name, email, phone, service, language, music, method, budget y details. El endpoint responde 2xx con JSON {"ok":true} para confirmar. El servidor debe validar los datos, limitar envíos, guardar credenciales fuera del frontend y fijar del lado servidor el destinatario kendallsanchez76@gmail.com.
+- `STELL_APPS_SCRIPT_URL` ya está configurada en `assets/js/stell.js` con tu implementación `/exec`.
+- Recuerda que en Google Apps Script el acceso debe estar configurado como **Cualquier usuario** y ejecutado como **`stellcreativestudio@gmail.com`**.
